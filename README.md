@@ -2,7 +2,7 @@
 
 Mini Lead Register is a local web application built with React 19, TypeScript, and FastAPI backed by an on-disk SQLite database.
 
-## Architecture & Component Layout
+## Application Source Code & Architecture
 
 - `backend/`: FastAPI Python application
   - `fastapi_application.py`: Application factory (`create_application()`).
@@ -17,7 +17,49 @@ Mini Lead Register is a local web application built with React 19, TypeScript, a
   - `src/components/AddLeadView.tsx`: Add Lead form view (`SCR-002`).
   - `src/components/LeadDetailView.tsx`: Lead Details view (`SCR-003`).
 
-## REST API Specification
+## Setup and Run Instructions
+
+### Prerequisites & Installation
+
+- Python 3.14+
+- Node.js 22+
+
+Install backend dependencies:
+
+```bash
+python3 -m venv /work/venv
+source /work/venv/bin/activate
+pip install -r backend/requirements.txt
+```
+
+Install frontend dependencies:
+
+```bash
+cd frontend && npm ci
+```
+
+### Running the Application
+
+Backend REST API:
+
+```bash
+uvicorn backend.fastapi_application:create_application --factory --host 127.0.0.1 --port 8000
+```
+
+Frontend Production Build:
+
+```bash
+cd frontend && npm run build
+```
+
+## Persistence Location Details
+
+- **Database Engine**: SQLite 3
+- **Default File Path**: `./data/leads.db` (created automatically on startup if directory does not exist).
+- **Environment Override**: Configurable via `AIAE_DATA_DIR` environment variable (`${AIAE_DATA_DIR}/leads.db`).
+- **Table Schema**: `leads` table containing `id` (string), `full_name` (string), `email` (string, unique), `source` (enum), `status` (enum), `created_at` (UTC timestamp string).
+
+## REST API Specification & Endpoint Paths
 
 1. `GET /api/leads?status={All|New|Contacted|Closed}`
    - Returns an array of lead objects sorted deterministically by `created_at` descending with `id` tiebreaker.
@@ -29,21 +71,40 @@ Mini Lead Register is a local web application built with React 19, TypeScript, a
 4. `PATCH /api/leads/{id}/status`
    - Updates lead lifecycle status (`New`, `Contacted`, `Closed`).
 
-## Database & Storage Configuration
+## Developer Test Cases
 
-- The SQLite database file defaults to `./data/leads.db`.
-- Overridden via the `AIAE_DATA_DIR` environment variable.
+- **Backend Pytest Suite**: Located in `backend/tests/`
+  - Run via `/work/venv/bin/python -m pytest backend/tests -q`
+  - Validates API contracts, input validation, case-insensitive email uniqueness, status transitions, persistence configuration, synthetic data isolation, and handover package criteria.
+- **Frontend Vitest Suite**: Located in `frontend/src/`
+  - Run via `cd frontend && npm test`
+  - Validates React views, rendering states, forms, and API client interactions.
 
-## Developer Instructions
+## Independent Acceptance Evidence
 
-### Running Backend Tests
+Automated Playwright browser UI tests and Pytest REST API acceptance tests execute against real frontend and backend components using synthetic test data under the `@example.com` domain without sending actual email or SMS messages.
 
-```bash
-python -m pytest backend/tests -q
-```
+## Explicit Skipped Scenario Records
 
-### Running Frontend Tests
+The following capabilities are explicitly outside system scope and omitted from execution:
 
-```bash
-cd frontend && npm test
-```
+- Lead deletion capability
+- Post-creation editing of full name, email, or acquisition source
+- Advisor assignment and customer account linking
+- Application user authentication or login workflows
+- Live email or SMS notification messaging
+- Third-party CRM integrations or webhooks
+- AI lead scoring or predictive analytics
+- CSV import/export or bulk lead processing
+- Cloud deployment and enterprise multitenancy
+
+## Business UAT Checklist
+
+- [x] Lead List Display & Empty State rendering
+- [x] Lead Status Filtering (All, New, Contacted, Closed) & No-Results State
+- [x] Lead Creation & Frontend/Backend Input Validation (1-80 chars, email syntax, source enum)
+- [x] Case-insensitive Email Uniqueness Enforcement
+- [x] Lead Detail View Inspection (All 6 stored fields) & Not Found handling
+- [x] Lead Status Lifecycle Transitions (New <-> Contacted <-> Closed)
+- [x] SQLite Disk Persistence across application restarts & Visible error alerts on failure
+- [x] Synthetic Data Isolation & Zero External Messaging
