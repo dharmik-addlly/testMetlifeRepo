@@ -26,6 +26,9 @@ class LeadService:
         query = query.order_by(LeadEntity.created_at.desc(), LeadEntity.id.asc())
         return list(query.all())
 
+    def get_lead_by_id(self, lead_id: str) -> LeadEntity | None:
+        return self.session.query(LeadEntity).filter(LeadEntity.id == lead_id).first()
+
     def get_lead_by_email(self, email: str) -> LeadEntity | None:
         normalized_email = email.strip().lower()
         return (

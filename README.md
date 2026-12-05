@@ -25,7 +25,7 @@ Mini Lead Register is a local web application built with React 19, TypeScript, a
    - Accepts `full_name`, `email`, and `source` (`Website`, `Referral`, `Event`).
    - Assigns default status `New` and UTC timestamp.
 3. `GET /api/leads/{id}`
-   - Fetches full details for a lead record by unique ID.
+   - Fetches full details for a lead record by unique ID (`id`, `full_name`, `email`, `source`, `status`, `created_at`). Returns 404 if not found.
 4. `PATCH /api/leads/{id}/status`
    - Updates lead lifecycle status (`New`, `Contacted`, `Closed`).
 
@@ -38,7 +38,7 @@ Mini Lead Register is a local web application built with React 19, TypeScript, a
 
 ### Running Backend Tests
 
-```bashSubmitting
+```bash
 python -m pytest backend/tests -q
 ```
 
