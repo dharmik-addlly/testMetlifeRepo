@@ -116,3 +116,32 @@ def test_reject_duplicate_email_case_insensitive(client: TestClient):
 
     list_res = client.get("/api/leads")
     assert len(list_res.json()) == 1
+
+
+def test_get_lead_by_id_success(client: TestClient):
+    create_res = client.post(
+        "/api/leads",
+        json={
+            "full_name": "Mira Demo",
+            "email": "mira.demo@example.com",
+            "source": "Website",
+        },
+    )
+    assert create_res.status_code == 201
+    lead_id = create_res.json()["id"]
+
+    get_res = client.get(f"/api/leads/{lead_id}")
+    assert get_res.status_code == 200
+    data = get_res.json()
+    assert data["id"] == lead_id
+    assert data["full_name"] == "Mira Demo"
+    assert data["email"] == "mira.demo@example.com"
+    assert data["source"] == "Website"
+    assert data["status"] == "New"
+    assert "created_at" in data
+
+
+def test_get_lead_by_id_not_found(client: TestClient):
+    get_res = client.get("/api/leads/nonexistent-id-999")
+    assert get_res.status_code == 404
+    assert get_res.json()["detail"] == "Lead record not found"

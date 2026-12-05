@@ -19,6 +19,18 @@ export async function fetchLeads(status: StatusFilterOption = "All"): Promise<Le
   return data;
 }
 
+export async function fetchLeadById(id: string): Promise<Lead> {
+  const response = await fetch(`/api/leads/${encodeURIComponent(id)}`);
+  if (response.status === 404) {
+    throw new ApiError("Lead record not found", 404);
+  }
+  if (!response.ok) {
+    throw new ApiError("Failed to fetch lead details", response.status);
+  }
+  const data = (await response.json()) as Lead;
+  return data;
+}
+
 export async function createLead(payload: LeadCreatePayload): Promise<Lead> {
   const response = await fetch("/api/leads", {
     method: "POST",

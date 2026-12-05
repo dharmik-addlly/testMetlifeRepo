@@ -124,3 +124,33 @@ def create_lead(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Database write operation failed",
         ) from exc
+
+
+@router.get("/{lead_id}", response_model=LeadResponse)
+def get_lead_by_id(
+    lead_id: str,
+    db: Annotated[Session, Depends(get_db_session)],
+) -> LeadResponse:
+    try:
+        service = LeadService(db)
+        lead = service.get_lead_by_id(lead_id)
+        if not lead:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Lead record not found",
+            )
+        return LeadResponse(
+            id=lead.id,
+            full_name=lead.full_name,
+            email=lead.email,
+            source=lead.source,  # type: ignore[arg-type]
+            status=lead.status,  # type: ignore[arg-type]
+            created_at=lead.created_at,
+        )
+    except HTTPException:
+        raise
+    except SQLAlchemyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database query operation failed",
+        ) from exc
