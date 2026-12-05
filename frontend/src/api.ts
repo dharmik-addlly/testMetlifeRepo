@@ -31,6 +31,32 @@ export async function fetchLeadById(id: string): Promise<Lead> {
   return data;
 }
 
+export async function updateLeadStatus(id: string, status: string): Promise<Lead> {
+  const response = await fetch(`/api/leads/${encodeURIComponent(id)}/status`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ status }),
+  });
+
+  if (!response.ok) {
+    let errorDetail = "Failed to update lead status";
+    try {
+      const data = (await response.json()) as { detail?: string };
+      if (data.detail) {
+        errorDetail = data.detail;
+      }
+    } catch {
+      // ignore
+    }
+    throw new ApiError(errorDetail, response.status);
+  }
+
+  const data = (await response.json()) as Lead;
+  return data;
+}
+
 export async function createLead(payload: LeadCreatePayload): Promise<Lead> {
   const response = await fetch("/api/leads", {
     method: "POST",

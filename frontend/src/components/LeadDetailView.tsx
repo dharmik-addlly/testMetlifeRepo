@@ -1,6 +1,6 @@
 import { useEffect, useState, type JSX } from "react";
-import { ApiError, fetchLeadById } from "../api";
-import type { Lead } from "../types";
+import { ApiError, fetchLeadById, updateLeadStatus } from "../api";
+import type { Lead, LeadStatus } from "../types";
 
 interface LeadDetailViewProps {
   leadId: string;
@@ -12,9 +12,12 @@ export function LeadDetailView({
   onNavigate,
 }: LeadDetailViewProps): JSX.Element {
   const [lead, setLead] = useState<Lead | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<LeadStatus>("New");
   const [loading, setLoading] = useState<boolean>(true);
+  const [updatingStatus, setUpdatingStatus] = useState<boolean>(false);
   const [notFound, setNotFound] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [statusSuccessMessage, setStatusSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -26,6 +29,7 @@ export function LeadDetailView({
         const data = await fetchLeadById(leadId);
         if (!ignore) {
           setLead(data);
+          setSelectedStatus(data.status);
         }
       } catch (err: unknown) {
         if (!ignore) {
@@ -51,6 +55,23 @@ export function LeadDetailView({
     };
   }, [leadId]);
 
+  const handleStatusUpdate = async () => {
+    if (!lead) return;
+    setUpdatingStatus(true);
+    setErrorMessage(null);
+    setStatusSuccessMessage(null);
+    try {
+      const updated = await updateLeadStatus(lead.id, selectedStatus);
+      setLead(updated);
+      setStatusSuccessMessage("Status updated successfully!");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to update lead status";
+      setErrorMessage(msg);
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
   return (
     <div className="card" data-testid="lead-detail-view">
       <div className="card-header">
@@ -66,6 +87,18 @@ export function LeadDetailView({
           Back to List
         </button>
       </div>
+
+      {statusSuccessMessage && (
+        <div className="alert alert-success" data-testid="status-success-message">
+          {statusSuccessMessage}
+        </div>
+      )}
+
+      {errorMessage && (
+        <div className="alert alert-danger" data-testid="error-message">
+          {errorMessage}
+        </div>
+      )}
 
       {loading ? (
         <div style={{ padding: "2rem", textAlign: "center", color: "#64748b" }}>
@@ -86,10 +119,6 @@ export function LeadDetailView({
           >
             Back to Lead List
           </button>
-        </div>
-      ) : errorMessage ? (
-        <div className="alert alert-danger" data-testid="error-message">
-          {errorMessage}
         </div>
       ) : lead ? (
         <div>
@@ -128,6 +157,41 @@ export function LeadDetailView({
                 <span className={`badge badge-${lead.status.toLowerCase()}`}>
                   {lead.status}
                 </span>
+              </div>
+              <div
+                style={{
+                  marginTop: "0.75rem",
+                  display: "flex",
+                  gap: "0.5rem",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <select
+                  id="status-update-select"
+                  data-testid="status-update-select"
+                  className="form-control"
+                  style={{ maxWidth: "160px" }}
+                  value={selectedStatus}
+                  onChange={(e) => {
+                    setSelectedStatus(e.target.value as LeadStatus);
+                  }}
+                >
+                  <option value="New">New</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Closed">Closed</option>
+                </select>
+                <button
+                  type="button"
+                  data-testid="update-status-button"
+                  className="btn btn-primary"
+                  disabled={updatingStatus}
+                  onClick={() => {
+                    void handleStatusUpdate();
+                  }}
+                >
+                  {updatingStatus ? "Updating..." : "Update Status"}
+                </button>
               </div>
             </div>
 

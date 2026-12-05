@@ -40,6 +40,15 @@ class LeadService:
     def count_total_leads(self) -> int:
         return self.session.query(LeadEntity).count()
 
+    def update_lead_status(self, lead_id: str, new_status: str) -> LeadEntity | None:
+        lead = self.get_lead_by_id(lead_id)
+        if not lead:
+            return None
+        lead.status = new_status
+        self.session.commit()
+        self.session.refresh(lead)
+        return lead
+
     def create_lead(self, full_name: str, email: str, source: str) -> LeadEntity:
         trimmed_name = full_name.strip()
         normalized_email = email.strip().lower()
