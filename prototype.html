@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src data:; font-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;"><meta name="aiae-preview-notice" content="Approved prototype · simulated interactions"><style>[data-screen-id][hidden],[data-preview-tools][hidden]{display:none!important}[data-preview-tools]:not([hidden]){display:flex!important;flex-wrap:wrap}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Lead Register</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 8px;
+    --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --status-new-bg: #dbeafe;
+    --status-new-txt: #1e40af;
+    --status-new-border: #bfdbfe;
+    --status-contacted-bg: #fef3c7;
+    --status-contacted-txt: #92400e;
+    --status-contacted-border: #fde68a;
+    --status-closed-bg: #dcfce7;
+    --status-closed-txt: #166534;
+    --status-closed-border: #bbf7d0;
+    --danger-bg: #fef2f2;
+    --danger-txt: #991b1b;
+    --danger-border: #fecaca;
+    --success-bg: #f0fdf4;
+    --success-txt: #166534;
+    --success-border: #bbf7d0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background-color: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); }
+  .logo { font-size: 1.25rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+  .app-container { max-width: 1100px; width: 100%; margin: 2rem auto; padding: 0 1rem; flex: 1; }
+  .screen { display: block; }
+  .screen.hidden, [hidden] { display: none !important; }
+  .card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem; }
+  .card-title { font-size: 1.25rem; font-weight: 600; color: var(--text); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 500; border-radius: 6px; border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: #ffffff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary { background: var(--surface); border-color: var(--border); color: var(--text); }
+  .btn-secondary:hover { background: var(--bg); border-color: #cbd5e1; }
+  .btn-outline { background: transparent; border-color: var(--primary); color: var(--primary); }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-sm { padding: 0.25rem 0.625rem; font-size: 0.75rem; }
+  .filter-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; background: var(--surface); padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border); }
+  .filter-label { font-size: 0.875rem; font-weight: 600; color: var(--text-muted); margin-right: 0.5rem; }
+  .filter-btn { background: transparent; border: 1px solid transparent; padding: 0.375rem 0.75rem; font-size: 0.875rem; border-radius: 6px; cursor: pointer; color: var(--text-muted); font-weight: 500; }
+  .filter-btn:hover { background: var(--bg); color: var(--text); }
+  .filter-btn.active { background: var(--primary-light); color: var(--primary); border-color: var(--bfdbfe); font-weight: 600; }
+  .table-container { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
+  th { background: #f1f5f9; padding: 0.75rem 1rem; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 0.875rem 1rem; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.625rem; font-size: 0.75rem; font-weight: 600; border-radius: 9999px; border: 1px solid transparent; text-transform: capitalize; }
+  .badge-new { background: var(--status-new-bg); color: var(--status-new-txt); border-color: var(--status-new-border); }
+  .badge-contacted { background: var(--status-contacted-bg); color: var(--status-contacted-txt); border-color: var(--status-contacted-border); }
+  .badge-closed { background: var(--status-closed-bg); color: var(--status-closed-txt); border-color: var(--status-closed-border); }
+  .empty-state { text-align: center; padding: 3rem 1.5rem; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); margin-top: 1rem; }
+  .empty-icon { font-size: 2.5rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+  .empty-title { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text); }
+  .empty-desc { font-size: 0.875rem; color: var(--text-muted); max-width: 400px; margin: 0 auto 1.25rem auto; }
+  .form-group { margin-bottom: 1.25rem; }
+  .form-label { display: block; font-size: 0.875rem; font-weight: 600; color: var(--text); margin-bottom: 0.375rem; }
+  .form-label .required { color: #e11d48; margin-left: 0.25rem; }
+  .form-control { width: 100%; padding: 0.625rem 0.875rem; font-size: 0.875rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); transition: border-color 0.15s; }
+  .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+  .form-control.is-invalid { border-color: #e11d48; background-color: #fff1f2; }
+  .invalid-feedback { color: #e11d48; font-size: 0.75rem; margin-top: 0.375rem; display: block; font-weight: 500; }
+  .alert { padding: 0.875rem 1rem; border-radius: 6px; font-size: 0.875rem; margin-bottom: 1.25rem; display: flex; align-items: flex-start; gap: 0.75rem; border: 1px solid transparent; }
+  .alert-danger { background: var(--danger-bg); color: var(--danger-txt); border-color: var(--danger-border); }
+  .alert-success { background: var(--success-bg); color: var(--success-txt); border-color: var(--success-border); }
+  .alert-title { font-weight: 600; margin-bottom: 0.125rem; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-bottom: 1.5rem; }
+  @media (max-width: 640px) { .detail-grid { grid-template-columns: 1fr; } }
+  .detail-item { background: #f8fafc; padding: 1rem; border-radius: 6px; border: 1px solid var(--border); }
+  .detail-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.25rem; }
+  .detail-value { font-size: 1rem; font-weight: 500; color: var(--text); word-break: break-all; }
+  .actions-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+  .sim-control { background: #f1f5f9; border: 1px solid var(--border); padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.75rem; display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo" data-screen-target="SCR-001" type="button">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+    <span>Mini Lead Register</span>
+  </a>
+</header>
+
+<main class="app-container">
+  <!-- Global Notification Banner -->
+  <div id="global-alert-container"></div>
+
+  <!-- SCREEN 1: LEAD LIST VIEW (SCR-001) -->
+  <section id="screen-scr-001" class="screen" data-screen-id="SCR-001">
+    <div class="card-header">
+      <div>
+        <h1 class="card-title">Lead Register</h1>
+        <p style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">Browse, filter, and inspect local leads</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-nav-add-lead" data-screen-target="SCR-002">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Add Lead
+      </button>
+    </div>
+
+    <!-- Status Filter Bar -->
+    <div class="filter-bar" role="region" aria-label="Filter leads by status">
+      <span class="filter-label">Status Filter:</span>
+      <button type="button" class="filter-btn active" data-filter="All">All</button>
+      <button type="button" class="filter-btn" data-filter="New">New</button>
+      <button type="button" class="filter-btn" data-filter="Contacted">Contacted</button>
+      <button type="button" class="filter-btn" data-filter="Closed">Closed</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-db" style="margin-left: auto; font-size: 0.75rem;">Reset Sample Data</button>
+    </div>
+
+    <!-- Lead List Table Container -->
+    <div id="lead-list-content">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Email Address</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Quick Status Update</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight: 600;">Mira Demo</td>
+              <td>mira.demo@example.com</td>
+              <td>Website</td>
+              <td><span class="badge badge-new">New</span></td>
+              <td>
+                <select class="form-control list-status-select" data-id="lead-101" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; width: auto;">
+                  <option value="New" selected>New</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Closed">Closed</option>
+                </select>
+              </td>
+              <td style="text-align: right;">
+                <button type="button" class="btn btn-secondary btn-sm view-detail-btn" data-id="lead-101" data-screen-target="SCR-003">
+                  Inspect
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: ADD LEAD VIEW (SCR-002) -->
+  <section id="screen-scr-002" class="screen hidden" data-screen-id="SCR-002" hidden>
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+      <div class="card-header">
+        <h2 class="card-title">Add New Lead</h2>
+      </div>
+      
+      <form id="add-lead-form" novalidate>
+        <div id="add-form-alert"></div>
+
+        <div class="form-group">
+          <label for="field-full-name" class="form-label">Full Name <span class="required">*</span></label>
+          <input type="text" id="field-full-name" class="form-control" placeholder="e.g. Mira Demo" maxlength="100">
+          <span id="error-full-name" class="invalid-feedback" style="display:none;"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="field-email" class="form-label">Email Address <span class="required">*</span></label>
+          <input type="email" id="field-email" class="form-control" placeholder="e.g. mira.demo@example.com">
+          <span id="error-email" class="invalid-feedback" style="display:none;"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="field-source" class="form-label">Acquisition Source <span class="required">*</span></label>
+          <select id="field-source" class="form-control">
+            <option value="">-- Select Source --</option>
+            <option value="Website">Website</option>
+            <option value="Referral">Referral</option>
+            <option value="Event">Event</option>
+          </select>
+          <span id="error-source" class="invalid-feedback" style="display:none;"></span>
+        </div>
+
+        <div class="actions-row" style="justify-content: flex-end; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-add" data-screen-target="SCR-001">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-lead">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: LEAD DETAIL VIEW (SCR-003) -->
+  <section id="screen-scr-003" class="screen hidden" data-screen-id="SCR-003" hidden>
+    <div id="lead-detail-content">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Lead Inspection Details</h2>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">ID: lead-101</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-screen-target="SCR-001" id="btn-detail-back">
+            &larr; Back to List
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  // In-memory SQLite simulated database state
+  const INITIAL_FIXTURES = [
+    {
+      id: "lead-101",
+      full_name: "Mira Demo",
+      email: "mira.demo@example.com",
+      source: "Website",
+      status: "New",
+      created_at: "2025-02-23T10:00:00.000Z"
+    },
+    {
+      id: "lead-102",
+      full_name: "Dev Sample",
+      email: "dev.sample@example.com",
+      source: "Referral",
+      status: "Contacted",
+      created_at: "2025-02-22T14:30:00.000Z"
+    },
+    {
+      id: "lead-103",
+      full_name: "Sana Example",
+      email: "sana.example@example.com",
+      source: "Event",
+      status: "Closed",
+      created_at: "2025-02-21T09:15:00.000Z"
+    }
+  ];
+
+  let db = JSON.parse(JSON.stringify(INITIAL_FIXTURES));
+  let currentScreenId = "SCR-001";
+  let activeFilter = "All";
+  let selectedLeadId = null;
+  let globalAlert = null;
+
+  // Application Router & State Manager
+  function navigate(screenId, params) {
+    currentScreenId = screenId;
+    if (params && params.leadId !== undefined) {
+      selectedLeadId = params.leadId;
+    }
+
+    // Hide all screens
+    document.querySelectorAll(".screen").forEach(s => {
+      s.classList.add("hidden");
+      s.hidden = true;
+    });
+
+    // Render target screen
+    if (screenId === "SCR-001") {
+      renderLeadList();
+      const el = document.getElementById("screen-scr-001");
+      el.classList.remove("hidden");
+      el.hidden = false;
+    } else if (screenId === "SCR-002") {
+      resetAddLeadForm();
+      const el = document.getElementById("screen-scr-002");
+      el.classList.remove("hidden");
+      el.hidden = false;
+    } else if (screenId === "SCR-003") {
+      renderLeadDetail(selectedLeadId);
+      const el = document.getElementById("screen-scr-003");
+      el.classList.remove("hidden");
+      el.hidden = false;
+    }
+  }
+
+  // Expose prototype preview navigation contract
+  window.prototypePreview = {
+    navigate: function(screenId, params) {
+      navigate(screenId, params);
+    }
+  };
+
+  // Global Alert Renderer
+  function showGlobalAlert(title, message, type = "success") {
+    const container = document.getElementById("global-alert-container");
+    container.innerHTML = `
+      <div class="alert alert-${type === "danger" ? "danger" : "success"}" role="alert">
+        <div>
+          <div class="alert-title">${escapeHtml(title)}</div>
+          <div>${escapeHtml(message)}</div>
+        </div>
+      </div>
+    `;
+    setTimeout(() => {
+      container.innerHTML = "";
+    }, 5000);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function isSimulateFailure() {
+    return Boolean(window.__simulateWriteFailure || window.prototypePreview?.simulateFailure);
+  }
+
+  // RENDER SCREEN 1: LEAD LIST (SCR-001)
+  function renderLeadList() {
+    const container = document.getElementById("lead-list-content");
+    
+    // Apply Filter
+    let filtered = db.filter(item => {
+      if (activeFilter === "All") return true;
+      return item.status === activeFilter;
+    });
+
+    // Deterministic Sorting: created_at Descending, with id tie-breaker
+    filtered.sort((a, b) => {
+      const dateA = new Date(a.created_at).getTime();
+      const dateB = new Date(b.created_at).getTime();
+      if (dateB !== dateA) return dateB - dateA;
+      return b.id.localeCompare(a.id);
+    });
+
+    if (db.length === 0) {
+      // Case 1: Database is totally empty (AT-01)
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3 class="empty-title">No Leads Persistent in SQLite</h3>
+          <p class="empty-desc">The local lead register is currently empty. Click 'Add Lead' to record a new entry.</p>
+          <button type="button" class="btn btn-primary" data-screen-target="SCR-002">
+            Add Lead
+          </button>
+        </div>
+      `;
+      bindNavigationTargets(container);
+      return;
+    }
+
+    if (filtered.length === 0) {
+      // Case 2: Filter produces zero matching rows (AT-08)
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h3 class="empty-title">No matching leads found</h3>
+          <p class="empty-desc">No lead records currently match the selected status filter '<strong>${escapeHtml(activeFilter)}</strong>'.</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-filter">
+            Clear Filter (Show All)
+          </button>
+        </div>
+      `;
+      document.getElementById("btn-clear-filter").addEventListener("click", () => {
+        setActiveFilter("All");
+      });
+      return;
+    }
+
+    // Case 3: Display lead records table
+    let html = `
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Email Address</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Quick Status Update</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+
+    filtered.forEach(lead => {
+      const badgeClass = lead.status === "New" ? "badge-new" : (lead.status === "Contacted" ? "badge-contacted" : "badge-closed");
+      html += `
+        <tr>
+          <td style="font-weight: 600;">${escapeHtml(lead.full_name)}</td>
+          <td>${escapeHtml(lead.email)}</td>
+          <td>${escapeHtml(lead.source)}</td>
+          <td><span class="badge ${badgeClass}">${escapeHtml(lead.status)}</span></td>
+          <td>
+            <select class="form-control list-status-select" data-id="${lead.id}" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; width: auto;">
+              <option value="New" ${lead.status === "New" ? "selected" : ""}>New</option>
+              <option value="Contacted" ${lead.status === "Contacted" ? "selected" : ""}>Contacted</option>
+              <option value="Closed" ${lead.status === "Closed" ? "selected" : ""}>Closed</option>
+            </select>
+          </td>
+          <td style="text-align: right;">
+            <button type="button" class="btn btn-secondary btn-sm view-detail-btn" data-id="${lead.id}" data-screen-target="SCR-003">
+              Inspect
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+
+    html += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    container.innerHTML = html;
+
+    // Bind detail view actions
+    container.querySelectorAll(".view-detail-btn").forEach(btn => {
+      btn.addEventListener("click", function() {
+        const leadId = this.getAttribute("data-id");
+        navigate("SCR-003", { leadId: leadId });
+      });
+    });
+
+    // Bind list quick status updates (REQ-004)
+    container.querySelectorAll(".list-status-select").forEach(select => {
+      select.addEventListener("change", function() {
+        const id = this.getAttribute("data-id");
+        const newStatus = this.value;
+        updateLeadStatus(id, newStatus);
+      });
+    });
+
+    bindNavigationTargets(container);
+  }
+
+  // RENDER SCREEN 3: LEAD DETAILS (SCR-003)
+  function renderLeadDetail(id) {
+    const container = document.getElementById("lead-detail-content");
+    const lead = db.find(item => item.id === id);
+
+    if (!lead) {
+      // Nonexistent ID state (REQ-003-SC-02)
+      container.innerHTML = `
+        <div class="card">
+          <div class="empty-state" style="border: none; padding: 2rem;">
+            <div class="empty-icon" style="color: #e11d48;">⚠️</div>
+            <h2 class="empty-title">Lead Record Not Found</h2>
+            <p class="empty-desc">No lead record exists matching ID '<strong>${escapeHtml(id || "null")}</strong>'. It may have been deleted or never existed.</p>
+            <button type="button" class="btn btn-primary" data-screen-target="SCR-001" id="btn-notfound-back">
+              Return to Lead List
+            </button>
+          </div>
+        </div>
+      `;
+      bindNavigationTargets(container);
+      return;
+    }
+
+    const badgeClass = lead.status === "New" ? "badge-new" : (lead.status === "Contacted" ? "badge-contacted" : "badge-closed");
+
+    container.innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Lead Inspection Details</h2>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">ID: ${escapeHtml(lead.id)}</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-screen-target="SCR-001" id="btn-detail-back">
+            &larr; Back to List
+          </button>
+        </div>
+
+        <div id="detail-alert"></div>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-label">Server Unique ID</div>
+            <div class="detail-value" style="font-family: monospace;">${escapeHtml(lead.id)}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Full Name</div>
+            <div class="detail-value">${escapeHtml(lead.full_name)}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Email Address</div>
+            <div class="detail-value">${escapeHtml(lead.email)}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Acquisition Source</div>
+            <div class="detail-value">${escapeHtml(lead.source)}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Current Lifecycle Status</div>
+            <div class="detail-value">
+              <span class="badge ${badgeClass}" style="font-size: 0.875rem;">${escapeHtml(lead.status)}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Created Timestamp (UTC)</div>
+            <div class="detail-value" style="font-size: 0.875rem;">${escapeHtml(lead.created_at)}</div>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 1.25rem; margin-top: 1rem;">
+          <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem;">Transition Status Lifecycle</h3>
+          <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Update lead status across allowed lifecycle states (New &rarr; Contacted &rarr; Closed or Reopen to New).
+          </p>
+          <div class="actions-row">
+            <button type="button" class="btn ${lead.status === "New" ? "btn-primary" : "btn-outline"}" id="btn-status-new">
+              Set Status: New
+            </button>
+            <button type="button" class="btn ${lead.status === "Contacted" ? "btn-primary" : "btn-outline"}" id="btn-status-contacted">
+              Set Status: Contacted
+            </button>
+            <button type="button" class="btn ${lead.status === "Closed" ? "btn-primary" : "btn-outline"}" id="btn-status-closed">
+              Set Status: Closed
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Event handlers for detail status buttons
+    document.getElementById("btn-status-new").addEventListener("click", () => updateLeadStatus(lead.id, "New", true));
+    document.getElementById("btn-status-contacted").addEventListener("click", () => updateLeadStatus(lead.id, "Contacted", true));
+    document.getElementById("btn-status-closed").addEventListener("click", () => updateLeadStatus(lead.id, "Closed", true));
+
+    bindNavigationTargets(container);
+  }
+
+  // STATUS LIFECYCLE UPDATE (REQ-004, REQ-005)
+  function updateLeadStatus(id, targetStatus, fromDetail = false) {
+    if (isSimulateFailure()) {
+      // REQ-005-SC-02 Failure Simulation
+      const msg = "Persistence Failure: SQLite disk database is write-blocked. Status update was rejected.";
+      if (fromDetail) {
+        document.getElementById("detail-alert").innerHTML = `
+          <div class="alert alert-danger">
+            <div><strong>Persistence Error:</strong> ${msg}</div>
+          </div>
+        `;
+      } else {
+        showGlobalAlert("Persistence Error", msg, "danger");
+        renderLeadList(); // re-render list to undo UI dropdown shift
+      }
+      return;
+    }
+
+    // Allowed lifecycle enum values
+    const allowed = ["New", "Contacted", "Closed"];
+    if (!allowed.includes(targetStatus)) {
+      const err = `Invalid status transition target: '${targetStatus}'. Rejection enforced.`;
+      showGlobalAlert("Validation Error", err, "danger");
+      return;
+    }
+
+    const lead = db.find(item => item.id === id);
+    if (lead) {
+      lead.status = targetStatus;
+      if (fromDetail) {
+        renderLeadDetail(id);
+        document.getElementById("detail-alert").innerHTML = `
+          <div class="alert alert-success">
+            <div><strong>Status Updated:</strong> Lead status transitioned to '${targetStatus}' and saved to SQLite disk database.</div>
+          </div>
+        `;
+      } else {
+        showGlobalAlert("Status Updated", `Status for '${lead.full_name}' updated to '${targetStatus}'.`, "success");
+        renderLeadList();
+      }
+    }
+  }
+
+  // ADD LEAD FORM HANDLING & VALIDATION (REQ-002)
+  function resetAddLeadForm() {
+    document.getElementById("add-lead-form").reset();
+    document.getElementById("add-form-alert").innerHTML = "";
+    clearFieldErrors();
+  }
+
+  function clearFieldErrors() {
+    ["full-name", "email", "source"].forEach(field => {
+      const el = document.getElementById(`field-${field}`);
+      const errEl = document.getElementById(`error-${field}`);
+      if (el) el.classList.remove("is-invalid");
+      if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
+    });
+  }
+
+  function showFieldError(field, message) {
+    const el = document.getElementById(`field-${field}`);
+    const errEl = document.getElementById(`error-${field}`);
+    if (el) el.classList.add("is-invalid");
+    if (errEl) {
+      errEl.textContent = message;
+      errEl.style.display = "block";
+    }
+  }
+
+  document.getElementById("add-lead-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    clearFieldErrors();
+    document.getElementById("add-form-alert").innerHTML = "";
+
+    if (isSimulateFailure()) {
+      document.getElementById("add-form-alert").innerHTML = `
+        <div class="alert alert-danger">
+          <div><strong>SQLite Error:</strong> Disk storage is write-blocked. Failed to persist lead record.</div>
+        </div>
+      `;
+      return;
+    }
+
+    const rawName = document.getElementById("field-full-name").value;
+    const rawEmail = document.getElementById("field-email").value;
+    const source = document.getElementById("field-source").value;
+
+    let isValid = true;
+
+    // 1. Full Name Validation (1-80 chars post trim, no blank/whitespace-only)
+    const trimmedName = rawName.trim();
+    if (!trimmedName || trimmedName.length === 0) {
+      showFieldError("full-name", "Full name is required and cannot be blank.");
+      isValid = false;
+    } else if (trimmedName.length > 80) {
+      showFieldError("full-name", `Full name must be 80 characters or fewer (currently ${trimmedName.length} characters).`);
+      isValid = false;
+    }
+
+    // 2. Email Validation (syntactically valid & case-insensitive uniqueness)
+    const trimmedEmail = rawEmail.trim().toLowerCase();
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!trimmedEmail) {
+      showFieldError("email", "Email address is required.");
+      isValid = false;
+    } else if (!emailRegex.test(trimmedEmail)) {
+      showFieldError("email", "Please enter a valid syntax email address (e.g. mira.demo@example.com).");
+      isValid = false;
+    } else {
+      // Case-insensitive duplicate check
+      const exists = db.some(lead => lead.email.toLowerCase() === trimmedEmail);
+      if (exists) {
+        showFieldError("email", `Duplicate Email: Address '${trimmedEmail}' already exists in the lead register.`);
+        isValid = false;
+      }
+    }
+
+    // 3. Source Validation
+    const validSources = ["Website", "Referral", "Event"];
+    if (!source || !validSources.includes(source)) {
+      showFieldError("source", "Please select a valid acquisition source (Website, Referral, or Event).");
+      isValid = false;
+    }
+
+    if (!isValid) return;
+
+    // Successful Persistence
+    const newLead = {
+      id: "lead-" + Math.floor(100 + Math.random() * 900),
+      full_name: trimmedName,
+      email: trimmedEmail,
+      source: source,
+      status: "New",
+      created_at: new Date().toISOString()
+    };
+
+    db.unshift(newLead);
+    showGlobalAlert("Lead Created", `Lead '${newLead.full_name}' was successfully recorded with default status 'New'.`, "success");
+    navigate("SCR-001");
+  });
+
+  // FILTER CONTROL HANDLERS
+  function setActiveFilter(status) {
+    activeFilter = status;
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      if (btn.getAttribute("data-filter") === status) {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+    });
+    renderLeadList();
+  }
+
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+      setActiveFilter(this.getAttribute("data-filter"));
+    });
+  });
+
+  // RESET SAMPLE DATA
+  document.getElementById("btn-reset-db").addEventListener("click", () => {
+    db = JSON.parse(JSON.stringify(INITIAL_FIXTURES));
+    setActiveFilter("All");
+    showGlobalAlert("Database Reset", "Sample database restored to default fixtures.", "success");
+  });
+
+  // BIND NAVIGATION TARGETS DYNAMICALLY
+  function bindNavigationTargets(container) {
+    const parent = container || document;
+    parent.querySelectorAll("[data-screen-target]").forEach(element => {
+      element.removeEventListener("click", handleTargetClick);
+      element.addEventListener("click", handleTargetClick);
+    });
+  }
+
+  function handleTargetClick(e) {
+    const target = this.getAttribute("data-screen-target");
+    if (target) {
+      if (this.id === "btn-cancel-add") {
+        // Cancel action (AT-11) - safe exit
+        resetAddLeadForm();
+      }
+      navigate(target);
+    }
+  }
+
+  // INITIALIZATION
+  document.addEventListener("DOMContentLoaded", () => {
+    bindNavigationTargets(document);
+    renderLeadList();
+  });
+})();
+</script>
+<script>(()=>{
+document.querySelectorAll('label:not([for])').forEach((label,index)=>{
+const control=label.querySelector('input,select,textarea')||label.nextElementSibling;
+if(!control?.matches('input,select,textarea'))return;
+if(!control.id){let id='aiae-preview-field-'+index;
+while(document.getElementById(id))id+='-field';control.id=id;}
+label.htmlFor=control.id;});
+document.querySelectorAll('dialog,[role="dialog"]').forEach((dialog,index)=>{
+if(dialog.getAttribute('aria-label')||dialog.getAttribute('aria-labelledby'))return;
+const title=dialog.querySelector('h1,h2,h3,[data-dialog-title]');if(!title)return;
+if(!title.id){let id='aiae-dialog-title-'+index;
+while(document.getElementById(id))id+='-title';title.id=id;}
+dialog.setAttribute('aria-labelledby',title.id);});
+const api=window.prototypePreview;
+if(api){
+api.currentScreen=()=>[...document.querySelectorAll('[data-screen-id]')].find(
+element=>!element.hidden&&element.checkVisibility())?.dataset.screenId||null;
+const applicable={"SCR-001": ["normal", "empty", "loading", "error"], "SCR-002": ["normal", "invalid", "success", "error"], "SCR-003": ["normal", "empty", "error"]};
+const probes=['normal','empty','loading','invalid','success','error','denied'];
+let tools=document.querySelector('[data-preview-tools]');
+if(!tools){tools=document.createElement('div');tools.dataset.previewTools='';
+document.body.append(tools);}tools.hidden=true;
+tools.replaceChildren(...probes.map(state=>{
+const button=document.createElement('button');
+button.type='button';button.dataset.previewState=state;button.textContent=state;
+return button;}));
+const banner=document.createElement('div');banner.hidden=true;
+banner.dataset.aiaeInspection='';banner.setAttribute('role','status');
+Object.assign(banner.style,{position:'fixed',top:'8px',left:'8px',right:'8px',
+zIndex:'2147483646',padding:'10px',background:'#fff5df',color:'#17263d',
+border:'1px solid #dbe4ef',font:'14px system-ui',overflowWrap:'anywhere'});
+document.body.append(banner);const disabled=new Map();
+api.setState=state=>{
+if(!probes.includes(state))return;
+disabled.forEach((value,element)=>element.disabled=value);disabled.clear();
+banner.hidden=state==='normal';if(banner.hidden)return;
+const relevant=(applicable[api.currentScreen()]||[]).includes(state);
+banner.textContent=state==='success'?
+'Simulated visual state — no real execution or approval':
+(relevant?'Inspection probe: ':'Not applicable to this view: ')+state+
+' — visual inspection only; draft preserved';
+if(relevant&&['loading','denied'].includes(state)){
+const view=[...document.querySelectorAll('[data-screen-id]')].find(
+element=>element.dataset.screenId===api.currentScreen());
+view?.querySelectorAll('button,input,select,textarea').forEach(element=>{
+disabled.set(element,element.disabled);element.disabled=true;});}
+};
+tools.addEventListener('click',event=>{
+const target=event.target.closest('[data-preview-state]');
+if(target){event.preventDefault();event.stopImmediatePropagation();
+api.setState(target.dataset.previewState);}},true);
+}
+window.addEventListener('message',event=>{
+if(event.source!==parent)return;const data=event.data;
+if(data?.type==='prototype-navigate')window.prototypePreview?.navigate(data.screen_id);
+if(data?.type==='prototype-state')window.prototypePreview?.setState(data.state);
+});document.addEventListener('submit',event=>event.preventDefault());
+document.addEventListener('keydown',event=>{
+if(event.altKey&&event.shiftKey&&event.code==='KeyP'){
+event.preventDefault();const tools=document.querySelector('[data-preview-tools]');
+if(tools)tools.hidden=!tools.hidden;}});})();</script></body>
+</html>
