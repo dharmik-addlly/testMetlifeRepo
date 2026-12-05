@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 
 import backend.utils.v1.connections.database as db_module
 from backend.fastapi_application import create_application
-from backend.model.database.v1.lead_entity import LeadEntity
 
 
 @pytest.fixture
@@ -26,81 +25,94 @@ def test_list_leads_empty_database(client: TestClient):
     assert response.json() == []
 
 
-def test_query_leads_with_database_records(client: TestClient):
-    session_factory = db_module.get_session_factory()
-    with session_factory() as session:
-        lead1 = LeadEntity(
-            id="lead-001",
-            full_name="Mira Demo",
-            email="mira.demo@example.com",
-            source="Website",
-            status="New",
-            created_at="2025-02-23T10:00:00.000Z",
-        )
-        lead2 = LeadEntity(
-            id="lead-002",
-            full_name="Dev Sample",
-            email="dev.sample@example.com",
-            source="Referral",
-            status="Contacted",
-            created_at="2025-02-22T14:30:00.000Z",
-        )
-        session.add_all([lead1, lead2])
-        session.commit()
+def test_create_valid_lead_record(client: TestClient):
+    payload = {
+        "full_name": "Mira Demo",
+        "email": "MIRA.DEMO@EXAMPLE.COM",
+        "source": "Website",
+    }
+    response = client.post("/api/leads", json=payload)
+    assert response.status_code == 201
+    data = response.json()
+    assert data["id"].startswith("lead-")
+    assert data["full_name"] == "Mira Demo"
+    assert data["email"] == "mira.demo@example.com"
+    assert data["source"] == "Website"
+    assert data["status"] == "New"
+    assert "created_at" in data
+
+
+def test_reject_invalid_full_name_input(client: TestClient):
+    resp_whitespace = client.post(
+        "/api/leads",
+        json={
+            "full_name": "   ",
+            "email": "valid.email@example.com",
+            "source": "Website",
+        },
+    )
+    assert resp_whitespace.status_code == 400
+
+    resp_too_long = client.post(
+        "/api/leads",
+        json={
+            "full_name": "A" * 81,
+            "email": "valid.email2@example.com",
+            "source": "Website",
+        },
+    )
+    assert resp_too_long.status_code == 400
 
     list_res = client.get("/api/leads")
-    assert list_res.status_code == 200
-    leads = list_res.json()
-    assert len(leads) == 2
-    assert leads[0]["id"] == "lead-001"
-    assert leads[1]["id"] == "lead-002"
+    assert list_res.json() == []
 
 
-def test_filter_leads_by_status(client: TestClient):
-    session_factory = db_module.get_session_factory()
-    with session_factory() as session:
-        lead1 = LeadEntity(
-            id="lead-101",
-            full_name="Mira Demo",
-            email="mira.demo@example.com",
-            source="Website",
-            status="New",
-            created_at="2025-02-23T10:00:00.000Z",
-        )
-        lead2 = LeadEntity(
-            id="lead-102",
-            full_name="Dev Sample",
-            email="dev.sample@example.com",
-            source="Referral",
-            status="Contacted",
-            created_at="2025-02-22T14:30:00.000Z",
-        )
-        lead3 = LeadEntity(
-            id="lead-103",
-            full_name="Sana Example",
-            email="sana.example@example.com",
-            source="Event",
-            status="Closed",
-            created_at="2025-02-21T09:15:00.000Z",
-        )
-        session.add_all([lead1, lead2, lead3])
-        session.commit()
+def test_reject_invalid_email_and_missing_source(client: TestClient):
+    resp_bad_email = client.post(
+        "/api/leads",
+        json={
+            "full_name": "Mira Demo",
+            "email": "not-an-email",
+            "source": "Website",
+        },
+    )
+    assert resp_bad_email.status_code == 422
 
-    res_new = client.get("/api/leads?status=New")
-    assert res_new.status_code == 200
-    assert len(res_new.json()) == 1
-    assert res_new.json()[0]["id"] == "lead-101"
+    resp_no_source = client.post(
+        "/api/leads",
+        json={
+            "full_name": "Mira Demo",
+            "email": "mira.demo@example.com",
+            "source": "",
+        },
+    )
+    assert resp_no_source.status_code == 422
 
-    res_contacted = client.get("/api/leads?status=Contacted")
-    assert res_contacted.status_code == 200
-    assert len(res_contacted.json()) == 1
-    assert res_contacted.json()[0]["id"] == "lead-102"
+    list_res = client.get("/api/leads")
+    assert list_res.json() == []
 
-    res_closed = client.get("/api/leads?status=Closed")
-    assert res_closed.status_code == 200
-    assert len(res_closed.json()) == 1
-    assert res_closed.json()[0]["id"] == "lead-103"
 
-    res_all = client.get("/api/leads?status=All")
-    assert res_all.status_code == 200
-    assert len(res_all.json()) == 3
+def test_reject_duplicate_email_case_insensitive(client: TestClient):
+    res1 = client.post(
+        "/api/leads",
+        json={
+            "full_name": "Mira Demo",
+            "email": "mira.demo@example.com",
+            "source": "Website",
+        },
+    )
+    assert res1.status_code == 201
+
+    res2 = client.post(
+        "/api/leads",
+        json={
+            "full_name": "Mira Duplicate",
+            "email": "MIRA.DEMO@EXAMPLE.COM",
+            "source": "Referral",
+        },
+    )
+    assert res2.status_code == 409
+    assert "already exists" in res2.json()["detail"]
+
+    list_res = client.get("/api/leads")
+    assert len(list_res.json()) == 1

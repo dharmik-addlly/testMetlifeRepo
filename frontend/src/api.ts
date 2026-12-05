@@ -1,4 +1,4 @@
-import type { Lead, StatusFilterOption } from "./types";
+import type { Lead, LeadCreatePayload, StatusFilterOption } from "./types";
 
 export class ApiError extends Error {
   status: number;
@@ -16,5 +16,31 @@ export async function fetchLeads(status: StatusFilterOption = "All"): Promise<Le
     throw new ApiError("Failed to fetch lead records", response.status);
   }
   const data = (await response.json()) as Lead[];
+  return data;
+}
+
+export async function createLead(payload: LeadCreatePayload): Promise<Lead> {
+  const response = await fetch("/api/leads", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let errorDetail = "Failed to create lead record";
+    try {
+      const data = (await response.json()) as { detail?: string };
+      if (data.detail) {
+        errorDetail = data.detail;
+      }
+    } catch {
+      // ignore
+    }
+    throw new ApiError(errorDetail, response.status);
+  }
+
+  const data = (await response.json()) as Lead;
   return data;
 }

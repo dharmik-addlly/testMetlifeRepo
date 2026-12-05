@@ -8,10 +8,12 @@ export function App(): JSX.Element {
   const [currentPath, setCurrentPath] = useState<string>(
     window.location.pathname || "/leads",
   );
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const onPopState = () => {
       setCurrentPath(window.location.pathname || "/leads");
+      setSuccessMessage(null);
     };
     window.addEventListener("popstate", onPopState);
     return () => {
@@ -19,9 +21,10 @@ export function App(): JSX.Element {
     };
   }, []);
 
-  const navigate = (path: string) => {
+  const navigate = (path: string, message?: string) => {
     window.history.pushState({}, "", path);
     setCurrentPath(path);
+    setSuccessMessage(message ?? null);
   };
 
   let viewComponent: JSX.Element;
@@ -31,7 +34,9 @@ export function App(): JSX.Element {
     const id = currentPath.substring("/leads/".length);
     viewComponent = <LeadDetailView leadId={id} onNavigate={navigate} />;
   } else {
-    viewComponent = <LeadListView onNavigate={navigate} />;
+    viewComponent = (
+      <LeadListView onNavigate={navigate} successMessage={successMessage} />
+    );
   }
 
   return (

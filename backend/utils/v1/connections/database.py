@@ -20,7 +20,7 @@ def get_engine() -> Engine:
         config = get_app_config()
         _engine = create_engine(
             config.database_url,
-            connect_args={"check_same_thread": False},
+            connect_args={"check_same_thread": False, "timeout": 1.0},
             echo=False,
         )
     return _engine
