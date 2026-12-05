@@ -4,9 +4,13 @@ import type { Lead, StatusFilterOption } from "../types";
 
 interface LeadListViewProps {
   onNavigate: (path: string) => void;
+  successMessage?: string | null;
 }
 
-export function LeadListView({ onNavigate }: LeadListViewProps): JSX.Element {
+export function LeadListView({
+  onNavigate,
+  successMessage,
+}: LeadListViewProps): JSX.Element {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [allLeadsCount, setAllLeadsCount] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilterOption>("All");
@@ -70,6 +74,12 @@ export function LeadListView({ onNavigate }: LeadListViewProps): JSX.Element {
           Add Lead
         </button>
       </div>
+
+      {successMessage && (
+        <div className="alert alert-success" data-testid="success-message">
+          {successMessage}
+        </div>
+      )}
 
       {errorMessage && (
         <div className="alert alert-danger" data-testid="error-message">

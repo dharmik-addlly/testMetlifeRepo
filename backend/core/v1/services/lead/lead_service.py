@@ -1,8 +1,18 @@
+import uuid
+from datetime import UTC, datetime
+
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.model.database.v1.lead_entity import LeadEntity
 
+VALID_SOURCES = {"Website", "Referral", "Event"}
 VALID_STATUSES = {"New", "Contacted", "Closed"}
+
+
+def now_utc_iso() -> str:
+    dt = datetime.now(UTC)
+    return dt.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
 class LeadService:
@@ -16,5 +26,32 @@ class LeadService:
         query = query.order_by(LeadEntity.created_at.desc(), LeadEntity.id.asc())
         return list(query.all())
 
+    def get_lead_by_email(self, email: str) -> LeadEntity | None:
+        normalized_email = email.strip().lower()
+        return (
+            self.session.query(LeadEntity)
+            .filter(func.lower(LeadEntity.email) == normalized_email)
+            .first()
+        )
+
     def count_total_leads(self) -> int:
         return self.session.query(LeadEntity).count()
+
+    def create_lead(self, full_name: str, email: str, source: str) -> LeadEntity:
+        trimmed_name = full_name.strip()
+        normalized_email = email.strip().lower()
+        server_id = f"lead-{uuid.uuid4().hex[:12]}"
+        created_at = now_utc_iso()
+
+        lead = LeadEntity(
+            id=server_id,
+            full_name=trimmed_name,
+            email=normalized_email,
+            source=source,
+            status="New",
+            created_at=created_at,
+        )
+        self.session.add(lead)
+        self.session.commit()
+        self.session.refresh(lead)
+        return lead

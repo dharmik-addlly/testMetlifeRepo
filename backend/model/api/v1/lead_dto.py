@@ -1,9 +1,11 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class LeadResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     full_name: str
     email: str
@@ -15,7 +17,7 @@ class LeadResponse(BaseModel):
 class LeadCreate(BaseModel):
     full_name: str
     email: str
-    source: Literal["Website", "Referral", "Event"]
+    source: str
 
 
 class LeadStatusUpdate(BaseModel):
