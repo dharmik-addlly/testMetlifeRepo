@@ -145,3 +145,55 @@ def test_get_lead_by_id_not_found(client: TestClient):
     get_res = client.get("/api/leads/nonexistent-id-999")
     assert get_res.status_code == 404
     assert get_res.json()["detail"] == "Lead record not found"
+
+
+def test_update_lead_status_lifecycle(client: TestClient):
+    create_res = client.post(
+        "/api/leads",
+        json={
+            "full_name": "Mira Demo",
+            "email": "mira.demo@example.com",
+            "source": "Website",
+        },
+    )
+    assert create_res.status_code == 201
+    lead_id = create_res.json()["id"]
+
+    # New -> Contacted
+    res_contacted = client.patch(
+        f"/api/leads/{lead_id}/status", json={"status": "Contacted"}
+    )
+    assert res_contacted.status_code == 200
+    assert res_contacted.json()["status"] == "Contacted"
+
+    # Contacted -> Closed
+    res_closed = client.patch(f"/api/leads/{lead_id}/status", json={"status": "Closed"})
+    assert res_closed.status_code == 200
+    assert res_closed.json()["status"] == "Closed"
+
+    # Closed -> New (reopen)
+    res_reopen = client.patch(f"/api/leads/{lead_id}/status", json={"status": "New"})
+    assert res_reopen.status_code == 200
+    assert res_reopen.json()["status"] == "New"
+
+
+def test_update_lead_status_invalid_value(client: TestClient):
+    create_res = client.post(
+        "/api/leads",
+        json={
+            "full_name": "Mira Demo",
+            "email": "mira.demo@example.com",
+            "source": "Website",
+        },
+    )
+    lead_id = create_res.json()["id"]
+
+    res_invalid = client.patch(
+        f"/api/leads/{lead_id}/status", json={"status": "Pending"}
+    )
+    assert res_invalid.status_code == 400
+    assert res_invalid.json()["detail"] == "Invalid status value"
+
+    # Verify status remains 'New'
+    get_res = client.get(f"/api/leads/{lead_id}")
+    assert get_res.json()["status"] == "New"

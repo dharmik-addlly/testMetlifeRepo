@@ -21,4 +21,4 @@ class LeadCreate(BaseModel):
 
 
 class LeadStatusUpdate(BaseModel):
-    status: Literal["New", "Contacted", "Closed"]
+    status: str

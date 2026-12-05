@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from backend.core.v1.services.lead.lead_service import LeadService
-from backend.model.api.v1.lead_dto import LeadCreate, LeadResponse
+from backend.model.api.v1.lead_dto import LeadCreate, LeadResponse, LeadStatusUpdate
 from backend.utils.v1.connections.database import get_db_session
 
 router = APIRouter(prefix="/api/leads", tags=["Leads"])
@@ -153,4 +153,45 @@ def get_lead_by_id(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Database query operation failed",
+        ) from exc
+
+
+@router.patch("/{lead_id}/status", response_model=LeadResponse)
+def update_lead_status(
+    lead_id: str,
+    payload: LeadStatusUpdate,
+    db: Annotated[Session, Depends(get_db_session)],
+) -> LeadResponse:
+    if payload.status not in ("New", "Contacted", "Closed"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid status value",
+        )
+    service = LeadService(db)
+    lead = service.get_lead_by_id(lead_id)
+    if not lead:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Lead record not found",
+        )
+    try:
+        updated_lead = service.update_lead_status(lead_id, payload.status)
+        if not updated_lead:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Lead record not found",
+            )
+        return LeadResponse(
+            id=updated_lead.id,
+            full_name=updated_lead.full_name,
+            email=updated_lead.email,
+            source=updated_lead.source,  # type: ignore[arg-type]
+            status=updated_lead.status,  # type: ignore[arg-type]
+            created_at=updated_lead.created_at,
+        )
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database write operation failed",
         ) from exc
